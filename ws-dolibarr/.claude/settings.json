@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": ["Read(**)", "Edit(analysis/**)", "Edit(modernized/**)"],
+    "deny": ["Edit(/legacy/**)", "Edit(~/workspace/modernization-eval/src-dolibarr/**)"],
+    "additionalDirectories": ["../src-dolibarr"]
+  }
+}

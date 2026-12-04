@@ -1,0 +1,60 @@
+graph TD
+  subgraph Platform["Platform"]
+    CORE["Core Framework (core/, main.inc.php)"]
+    ADMIN["Admin, Identity and Platform"]
+  end
+  subgraph Business["Business domains"]
+    CRM["CRM and Third Parties"]
+    SALES["Sales, Purchasing and Logistics"]
+    FIN["Finance and Accounting"]
+    PROD["Products, Stock and Manufacturing"]
+    PROJHR["Projects and HR"]
+  end
+  subgraph Optional["Optional modules"]
+    COLLAB["Collaboration and Content"]
+    INTEG["Integration and APIs"]
+    PORTAL["Public Portals"]
+  end
+  EXT["includes/ (vendored libs)"]
+
+  ADMIN -->|"include 939"| CORE
+  CRM -->|"include 741, extends CommonObject"| CORE
+  SALES -->|"include 854, extends CommonOrder"| CORE
+  FIN -->|"include 1073, extends CommonInvoice"| CORE
+  PROD -->|"include 648"| CORE
+  PROJHR -->|"include 972"| CORE
+  COLLAB -->|"include 455"| CORE
+  INTEG -->|"include 237"| CORE
+  PORTAL -->|"include 222"| CORE
+  CORE -->|"bootstrap user.class, blockedlog"| ADMIN
+  CORE -->|"bootstrap societe.class, 165"| CRM
+  CORE -->|"PDF models, 103"| PROD
+  CORE -->|"92"| SALES
+  CORE -->|"84"| FIN
+  CORE -->|"79"| PROJHR
+  CORE -->|"37"| COLLAB
+  CORE -->|"triggers webhook, zapier, stripe"| INTEG
+  CORE --> EXT
+  SALES -->|"103"| PROD
+  SALES -->|"90"| CRM
+  SALES -->|"61"| PROJHR
+  SALES -->|"57"| FIN
+  FIN -->|"72"| CRM
+  FIN -->|"65"| SALES
+  FIN -->|"61"| PROJHR
+  FIN -->|"28"| PROD
+  CRM -->|"46"| FIN
+  CRM -->|"44"| SALES
+  CRM -->|"28"| PROJHR
+  PROD -->|"38"| CRM
+  PROD -->|"36"| SALES
+  PROJHR -->|"44"| CRM
+  PROJHR -->|"24"| FIN
+  COLLAB -->|"41"| CRM
+  INTEG -->|"24"| CRM
+  INTEG -->|"18"| SALES
+  INTEG --> EXT
+  PORTAL -->|"44"| CRM
+  PORTAL -->|"36"| FIN
+  PORTAL -->|"15"| INTEG
+  ADMIN -->|"42"| CRM

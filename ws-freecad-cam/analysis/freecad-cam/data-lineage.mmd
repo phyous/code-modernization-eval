@@ -1,0 +1,67 @@
+graph LR
+  %% domains to data stores; solid = write, dotted = read; label = number of modules
+  dom_base["Base & Generators"]
+  dom_core["Bootstrap & Python core"]
+  dom_dressup["Dressups"]
+  dom_machine["Machine"]
+  dom_main["Main (Job, Stock, Sanity)"]
+  dom_op["Operations"]
+  dom_post["Post framework"]
+  dom_postscripts["Post scripts"]
+  dom_tool["Tool"]
+  ds_CAM_asset_store[("CAM asset store (filestore dir)")]
+  ds_CAM_preferences[("CAM preferences (User parameter:.../Mod/CAM)")]
+  ds_CAMotics_project[("CAMotics project (.camotics) + subprocess")]
+  ds_FreeCAD_document[("FreeCAD document (.FCStd objects)")]
+  ds_G_code_files[("G-code output / input files")]
+  ds_Job_templates[("Job templates (.json)")]
+  ds_MTConnect_agent[("MTConnect agent (HTTP)")]
+  ds_Machine_files[("Machine config files (.fcm)")]
+  ds_Sanity_report[("Sanity report (HTML)")]
+  ds_Smoothie_board[("Smoothieboard (TCP upload)")]
+  ds_Thread_data[("Thread data CSV (Data/Threads)")]
+  ds_Tool_library_files[("Tool library files (.fctl)")]
+  ds_Tool_shape_files[("Tool shape files (.fcstd shapes)")]
+  ds_Tool_table_exports[("Tool table exports (LinuxCNC .tbl, CAMotics)")]
+  ds_ToolBit_files[("ToolBit files (.fctb)")]
+  dom_base -.->|read 1| ds_CAM_preferences
+  dom_base ==>|write 2| ds_FreeCAD_document
+  dom_core -.->|read 3| ds_CAM_preferences
+  dom_core ==>|write 2| ds_CAM_preferences
+  dom_core ==>|write 1| ds_FreeCAD_document
+  dom_dressup ==>|write 13| ds_FreeCAD_document
+  dom_dressup -.->|read 1| ds_G_code_files
+  dom_machine -.->|read 1| ds_CAM_preferences
+  dom_machine -.->|read 2| ds_MTConnect_agent
+  dom_machine -.->|read 2| ds_Machine_files
+  dom_machine ==>|write 1| ds_Machine_files
+  dom_main -.->|read 3| ds_CAM_preferences
+  dom_main ==>|write 2| ds_CAM_preferences
+  dom_main ==>|write 1| ds_CAMotics_project
+  dom_main ==>|write 8| ds_FreeCAD_document
+  dom_main -.->|read 1| ds_G_code_files
+  dom_main -.->|read 2| ds_Job_templates
+  dom_main ==>|write 1| ds_Job_templates
+  dom_main ==>|write 1| ds_Sanity_report
+  dom_op -.->|read 1| ds_CAM_preferences
+  dom_op ==>|write 30| ds_FreeCAD_document
+  dom_op -.->|read 1| ds_G_code_files
+  dom_op -.->|read 1| ds_Thread_data
+  dom_post -.->|read 1| ds_CAM_preferences
+  dom_post ==>|write 1| ds_CAM_preferences
+  dom_post ==>|write 4| ds_G_code_files
+  dom_postscripts ==>|write 3| ds_FreeCAD_document
+  dom_postscripts -.->|read 3| ds_G_code_files
+  dom_postscripts ==>|write 22| ds_G_code_files
+  dom_postscripts ==>|write 1| ds_Smoothie_board
+  dom_tool -.->|read 1| ds_CAM_asset_store
+  dom_tool ==>|write 2| ds_CAM_asset_store
+  dom_tool -.->|read 6| ds_CAM_preferences
+  dom_tool ==>|write 2| ds_CAM_preferences
+  dom_tool ==>|write 5| ds_FreeCAD_document
+  dom_tool -.->|read 3| ds_Tool_library_files
+  dom_tool ==>|write 1| ds_Tool_library_files
+  dom_tool -.->|read 1| ds_Tool_shape_files
+  dom_tool ==>|write 2| ds_Tool_table_exports
+  dom_tool -.->|read 3| ds_ToolBit_files
+  dom_tool ==>|write 1| ds_ToolBit_files

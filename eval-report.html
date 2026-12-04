@@ -1,0 +1,136 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>code-modernization plugin: field test on Dolibarr and FreeCAD</title>
+<style>
+body{font:15px/1.55 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#1d1d1f;max-width:860px;margin:24px auto;padding:0 16px}
+h1{font-size:24px;margin-bottom:4px}h2{font-size:19px;margin-top:30px;border-bottom:1px solid #ddd;padding-bottom:4px}h3{font-size:16px;margin-top:20px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}th,td{border:1px solid #ddd;padding:6px 8px;text-align:left;vertical-align:top}th{background:#f5f5f7}
+.verdict{background:#eef6ee;border-left:4px solid #2e7d32;padding:12px 16px;margin:14px 0}
+.warn{background:#fff8e6;border-left:4px solid #e0a000;padding:10px 14px;margin:14px 0}
+code{background:#f2f2f4;padding:1px 4px;border-radius:3px;font-size:13px}.muted{color:#666;font-size:13px}
+.ok{color:#2e7d32;font-weight:600}.no{color:#b00020;font-weight:600}
+</style></head><body>
+
+<h1>Field test: Anthropic's <code>code-modernization</code> plugin</h1>
+<div class="muted">Run 2026-10-14 on Dolibarr ERP (PHP) and FreeCAD's CAM workbench (Python), with Claude Code 2.1.288 headless. Plugin v1.0.0 from <code>anthropics/claude-plugins-official</code>.</div>
+
+<div class="warn"><b>Public copy.</b> This is the report as written on 2026-10-14, edited for publication: details of security findings that have not yet been reported to the upstream projects are withheld (marked <i>withheld</i> below), and the appendix was rewritten to describe this repository. Ordinary correctness bugs are described in full.</div>
+
+<div class="verdict"><b>Verdict: useful, with caveats.</b> This is the most rigorous AI modernization workflow I've seen.
+The proof step is the real thing. On FreeCAD it ported a legacy CNC post-processor onto the new framework, and the output was byte-identical. That held on 98 recorded cases, 22 fresh inputs it invented, and 36 adversarial inputs I wrote myself.
+On Dolibarr it built a real two-PHP-version test harness, and that harness surfaced a latent crash nobody had caught. Its independent verifier then refused to call the uplift PROVEN until a person signs off 4 runtime-caused differences, one of which the build step had missed.
+Along the way it found about a dozen real bugs and security issues. I spot-checked 10 of its claims against the source, and all 10 held.<br><br>
+The catch: it costs time and money, it is built for a person steering at six decision points, and it works best on a pilot-sized slice. The value comes from the analysis and the proof, not from the volume of code written.
+<b>Use it</b> for a contained migration you care about getting exactly right. <b>Skip it</b> for broad cleanup of a codebase that already runs on current versions.</div>
+
+<h2>1. The two codebases</h2>
+<p>Both were picked by counting distinct (non-bot) commit authors over 2026-09-14 → 2026-10-14 via the GitHub API. Of 21 candidates, these two had the highest counts that were also clearly legacy.</p>
+<table>
+<tr><th></th><th>Dolibarr ERP/CRM</th><th>FreeCAD (CAM workbench)</th></tr>
+<tr><td>Contributors, last 30 days</td><td><b>99</b></td><td><b>74</b></td></tr>
+<tr><td>Size</td><td>1.24M lines of PHP (975k first-party), 180k JS, 93k SQL</td><td>Whole repo: 912k C++ and 598k Python. The CAM slice: 128k Python, 32k C++</td></tr>
+<tr><td>Legacy markers</td><td>Started 2002. Procedural PHP. Still accepts PHP 7.1. 27 vendored libraries, some end-of-life (PhpSpreadsheet 1.12 from 2020, swiftmailer). CI on PHP 7.2 and 8.5</td><td>Started 2001. An unfinished migration: 13 <code>*_legacy_post.py</code> CNC post-processors still use module-global, script-style code alongside the new class-based framework</td></tr>
+<tr><td>What I asked the plugin to do</td><td><b>Uplift:</b> PHP 7.x compatible → PHP 8.5, behavior must match exactly</td><td><b>Transform:</b> port the remaining legacy posts onto the new <code>PostProcessor</code> framework, with byte-identical G-code</td></tr>
+</table>
+<p class="muted">Other candidates and their contributor counts: Nextcloud 57, Zulip 34, Moodle 32, QGIS 30, Jenkins 20, GDAL 20, Gnucash 15, OpenEMR 13, Joomla 9, OpenMRS 7, DSpace 6.</p>
+
+<h2>2. What I ran</h2>
+<p>Every step ran as a separate headless <code>claude -p</code> session in auto permission mode. Each workspace had a deny rule on the source tree, as the README recommends. I answered the plugin's questions and acted as approver at each human gate, as the plugin authors did in their own tests. Costs are the API-equivalent figures Claude Code reported. <b>Both systems together: about 4¼ hours and $96.</b></p>
+<table>
+<tr><th>Step</th><th>Dolibarr</th><th>FreeCAD CAM</th></tr>
+<tr><td>Front door + preflight</td><td>2.4 min · $0.86</td><td>3.8 min · $1.06</td></tr>
+<tr><td>Preflight answers</td><td>1 min · $1.09</td><td>1 min · $1.29</td></tr>
+<tr><td>assess</td><td>13.7 min · $6.92</td><td>10.1 min · $5.25</td></tr>
+<tr><td>map</td><td>15.1 min · $6.99 (40 agents)</td><td>11.3 min · $4.97 (40 agents)</td></tr>
+<tr><td>extract-rules</td><td>6.3 min · $3.61 · 27 agents → 15 rules (pilot unit only)</td><td>10.7 min · $11.64 · 155 agents → 97 rules</td></tr>
+<tr><td>review (human verdicts)</td><td>0.5 min · $0.27</td><td>1.1 min · $0.57</td></tr>
+<tr><td>brief</td><td>29.8 min · $8.16 (incl. a 43-item PHP delta catalog)</td><td>4.2 min · $1.53</td></tr>
+<tr><td>Build</td><td>uplift Phase 1: 51 min · $14.72<br>uplift Phase 2 pilot: 8.6 min · $3.11</td><td>transform pilot: 31 min · $9.44</td></tr>
+<tr><td>verify (fresh session)</td><td>7 min · $1.96 → <b>NOT PROVEN</b> (correctly, see §4)</td><td>3.5 min · $1.45 → <b>PROVEN</b></td></tr>
+<tr><td>harden</td><td>not run (assess already listed 20 findings)</td><td>44 min · $10.90 · 33 agents</td></tr>
+<tr><th>Total</th><th>about 2 h 15 min · $47.70</th><th>about 2 h · $48.10</th></tr>
+</table>
+
+<h2>3. Results: FreeCAD CAM (transform)</h2>
+<h3>The port</h3>
+<p>The pilot was <code>KineticNCBeamicon2_legacy_post.py</code> (477 lines). It became a 448-line class-based <code>KineticNCBeamicon2_post.py</code> with typed dataclasses and constants that name the rule each quirk preserves. It came with 1,437 lines of tests, 99 golden files, a mutation check, and a ready <code>CMakeLists</code> patch it did not apply. The code is idiomatic and something I'd be comfortable reviewing upstream.</p>
+<h3>The proof</h3>
+<ul>
+<li>The plugin itself (transform): 98 recorded cases, identical bytes. It froze the clock so header timestamps match instead of masking them.</li>
+<li>Independent <code>verify</code>, in a fresh session: <b>PROVEN</b>. 156 tests ran with 0 failures. The canary (a deliberate break) turned tests red. 22 new inputs it invented matched with no masks. All 3 P0 rules for this module are backed by tests that ran.</li>
+<li><b>My own check:</b> 36 cases it never saw, written by me. They covered arcs with K words, G18 plane, rotary A/B moves, G83/G82/G85 cycles, near-zero and huge values, and inch mode at precision 0 and 4, each run through 6 option sets. <span class="ok">36 of 36 were byte-identical.</span> Caveat: I called both posts through the plugin's own export helpers, which freeze the clock and load posts through the factory.</li>
+<li>Five differences outside the G-code (help text, console prints, error wording, the header naming the legacy module, line numbers restarting on a second export) were <b>listed for a person and none were accepted by the tool</b>. That is exactly what it promises.</li>
+</ul>
+<h3>Real problems it found in FreeCAD</h3>
+<table>
+<tr><th>Finding</th><th>Where</th><th>I checked it</th></tr>
+<tr><td>A path-handling issue in post-processor loading, to be reported upstream. Rated high by the plugin. <i>Details withheld.</i></td><td><i>withheld</i></td><td class="ok">Confirmed</td></tr>
+<tr><td>UCCNC post: in <code>--inches</code> mode, arc centres I/J/K are written raw in mm while X/Y/Z are converted, so arcs come out wrong. A/B/C angles are also run through length conversion (divided by 25.4).</td><td><code>uccnc_legacy_post.py:570-640</code></td><td class="ok">Confirmed</td></tr>
+<tr><td>nccad post returns the filename (<code>"-"</code>) instead of the G-code. rml writes a file literally named <code>-</code>.</td><td><code>nccad_legacy_post.py:136</code></td><td class="ok">Confirmed</td></tr>
+<tr><td>dynapath_4060 post renames objects in the user's document during export.</td><td><code>dynapath_4060_legacy_post.py:253</code></td><td class="ok">Confirmed</td></tr>
+<tr><td><code>snapmaker_legacy_post.py</code> is already ported despite its name, so the real scope is 13 posts, not 14.</td><td>line 239</td><td class="ok">Confirmed</td></tr>
+<tr><td>Legacy posts keep line numbers and flags in module globals, so a second export in the same session differs from the first. The existing tests hide this by reloading the module.</td><td>13 posts</td><td>Plausible (verify reproduced the line-number drift)</td></tr>
+<tr><td>Two further input-handling issues in G-code export, found by <code>harden</code>, to be reported upstream. <i>Details withheld.</i></td><td><i>withheld</i></td><td>Not checked</td></tr>
+</table>
+<p><code>harden</code> produced a security patch for four of its findings, revised over three rounds of review by a second agent. I confirmed it applies cleanly. <span class="no">It never ran the patch inside FreeCAD</span>, even though a working 27.1-dev runtime was right there. It said so, but it should have tested.</p>
+
+<h2>4. Results: Dolibarr (uplift)</h2>
+<h3>Analysis</h3>
+<ul>
+<li>It correctly saw that the code <b>already parses under PHP 8.5</b>. It ran <code>php -l</code> on all 4,670 files with 0 parse errors, so it recommended a narrow uplift rather than a rewrite.</li>
+<li>The most valuable single insight was the brief's <b>Q1</b>. PHP 8 already changed results silently compared with 7.2 (loose comparisons, sort stability, <code>htmlspecialchars</code> flags, <code>round()</code>). So "behavior must match exactly" is ambiguous until you name the reference. It proposed using legacy-on-8.5 as the reference for code edits and having a person sign off each 7.2 vs 8.5 difference. That's the right call, and not one a less careful tool would surface.</li>
+<li>It built a 43-entry delta catalog of PHP 7.2→8.5 breaking changes that this code actually hits, with call-site counts. One example: 324 sites pass null from database rows to string functions, which becomes a TypeError in PHP 9.</li>
+</ul>
+<h3>Build and proof</h3>
+<ul>
+<li>Phase 1 built a real dual-run harness: Docker PHP 7.2.34 and PHP 8.5.11, the same PHPUnit 8.5, and identical throwaway MariaDB data. All <b>872 existing tests gave identical results on both versions</b>. The plugin's conclusion: <i>the existing suite cannot see any PHP 8 behavior change</i>.</li>
+<li>It added 30 characterization tests (104,204 cases), which found <b>334 cases where 7.2 and 8.5 differ</b>. One example: a sales-journal CSV key <code>411L&amp;#039;AT</code> vs <code>411L'AT</code> (a compliance output). Another: a mailing filter whose SQL flips from <code>s.client=0</code> to <code>=1</code> for the input <code>'1 '</code>.</li>
+<li>It found a latent crash: <code>calcul_price_total()</code> with an empty quantity returns 0 on PHP 7.2 but <b>throws <code>TypeError: Unsupported operand types: float * string</code> on PHP 8</b>. <span class="ok">I reproduced this myself on both versions.</span></li>
+<li>The Phase 2 pilot diff is tiny: 1 file, 13 lines added, 14 removed. It removes a dead <code>PHP_VERSION_ID &lt; 70300</code> cookie branch and adds a null guard in <code>isModEnabled()</code>. Proof: 0 regressions on 872 tests, 104,204 of 104,204 characterization cases matched, and no public signature changed (187 functions checked). It also flagged on its own that the cookie edit <b>breaks PHP 7.2</b> until the installer's minimum version is raised, and offered three options rather than deciding.</li>
+<li><b>Independent verify (fresh session): NOT PROVEN, and that's the right answer.</b> It re-ran the 869 tests from clean: 0 regressions. Then it compared <i>legacy on 7.2</i> with <i>uplifted on 8.5</i> on 28 new inputs, malformed ones included, because the intent said quirks must match. 4 differed. It then ran unmodified legacy on 8.5 and showed the uplifted code matches it on all 28, so <b>the differences come from the PHP runtime, not from the edits</b>. One of the 4 (the cookie header gaining <code>SameSite=Lax</code> and a different date format) had <b>never been added to the sign-off list</b> by the uplift step, so verify caught a gap in the build step. Its canary (a deliberate break in <code>price2num</code> rounding) went unnoticed by Dolibarr's own <code>FunctionsLibTest</code> and <code>PricesTest</code>; only the new characterization tests caught it. That shows the project's existing tests have a blind spot.</li>
+<li>One probable <b>plugin bug</b>: <code>proof_pack.py</code> reported "no site is named in the catalog" for deltas whose sites <i>are</i> named (e.g. <code>functions.lib.php:4817</code>). The verify agent flagged this itself.</li>
+</ul>
+<h3>Real problems it found in Dolibarr</h3>
+<table>
+<tr><th>Finding</th><th>I checked it</th></tr>
+<tr><td>The bundled PhpSpreadsheet is 1.12.0 (April 2020), which predates later security fixes in that library. To be reported upstream. <i>Impact details withheld.</i></td><td class="ok">Version confirmed</td></tr>
+<tr><td>A session-handling weakness at login, to be reported upstream. <i>Details withheld.</i></td><td class="ok">Confirmed</td></tr>
+<tr><td>Default <code>error_reporting</code> masks <code>E_DEPRECATED</code>, so deprecations are invisible in production.</td><td class="ok">Confirmed (<code>filefunc.inc.php:236-249</code>)</td></tr>
+<tr><td><code>price2num($x, 0)</code> skips rounding, because <code>if ($rounding)</code> treats 0 as false. The docblock allows <code>int&lt;0,max&gt;</code>.</td><td class="ok">Confirmed</td></tr>
+<tr><td>Empty quantity crashes <code>calcul_price_total</code> on PHP 8 (above).</td><td class="ok">Reproduced</td></tr>
+<tr><td>An availability issue in a public page and a credential-logging issue in an admin page, both to be reported upstream (<i>details withheld</i>). Separately: the <code>imap</code> extension is gone from PHP 8.5 core, and PECL imap can't be built on the Debian 13 base image.</td><td>Not checked</td></tr>
+</table>
+
+<h2>5. What's genuinely good</h2>
+<ul>
+<li><b>Accuracy.</b> 10 of 10 claims I spot-checked were true, with correct <code>file:line</code> references. Its referee and judge agents caught their own mistakes: one rule was rejected during extraction, and 3 of 24 security findings were refuted.</li>
+<li><b>Proof that isn't theater.</b> Results come from runner result files parsed by a script, not from the model's own summary. It uses canaries, fresh inputs, and a frozen clock instead of masking. The verify step even caught a rule mis-mapping from extraction (RULE-079).</li>
+<li><b>Honesty and restraint.</b> It never accepted a difference on a person's behalf. It stopped at gates, said plainly what it could not run (for example "the 1.1.4 runtime is older than the source, so a byte-identical proof is impossible here"), and wrote "Proposed revision:" lines instead of silently changing the plan.</li>
+<li><b>Safety.</b> The source tree was untouched in both repos (<code>git status</code> clean). Secrets went to a gitignored file outside the workspace. Containers were cleaned up, and my unrelated Docker containers were left alone.</li>
+<li><b>It found things humans missed.</b> Five or six bug reports are ready to file upstream on each project. For a maintainer, that alone may justify an assess plus extract-rules run.</li>
+</ul>
+
+<h2>6. Weaknesses and friction</h2>
+<ul>
+<li><b>Cost and time relative to code output.</b> The Dolibarr code change was 27 lines for about $48 and 2¼ hours of run time. Fair: on a codebase that already runs on the target version, the deliverable really is the harness and the risk list, and those are good. But expect to pay for rigor, not for volume.</li>
+<li><b>It's built for an interactive human.</b> Headless runs leave the preflight questions open until you answer them. Every phase needs an approval edit in the brief. That's by design, but you can't fire and forget.</li>
+<li><b>Scoping is awkward.</b> <code>extract-rules</code>' shard script couldn't express "these 13 files", and the stock <code>harden</code> workflow can't be scoped at all. Both times it improvised (hand-built shards, a forked workflow script). That worked, but it's fragile.</li>
+<li><b>Environment setup lands on you.</b> To get a strong proof I had to install PHP and pull Docker images for Dolibarr, and build FreeCAD from source (about 20 minutes with pixi). The plugin told me exactly what was needed; without it, the best verdict would have been PARTLY PROVEN.</li>
+<li><b>Gaps.</b> <code>harden</code> didn't test its patch. The Dolibarr uplift step missed one behavior difference, which verify caught. A few cleanup and token-masking steps were blocked by the permission classifier and left for me. The FreeCAD verify doesn't cover the GUI editor dialog or the machine-based export flow, and it says so.</li>
+<li><b>Permissions.</b> Under auto mode, creating the <code>legacy/</code> symlink was refused twice. On Dolibarr the front door created a wrong symlink, which I had to fix by hand.</li>
+<li><b>Output is chatty.</b> Every step prints about 1,500 words. It's useful once; skimming 20 of them is tiring. The per-system <code>REPORT.html</code> is the better place to read results (both are on disk; see the appendix).</li>
+</ul>
+
+<h2>7. Recommendation</h2>
+<table>
+<tr><th>Situation</th><th>Use it?</th></tr>
+<tr><td>A contained migration where exact behavior matters (financial calculation, file formats, G-code, a COBOL job)</td><td class="ok">Yes. This is its sweet spot.</td></tr>
+<tr><td>Understanding an unfamiliar legacy codebase before deciding what to do</td><td class="ok">Yes. Run assess + map + extract-rules on one module, about $15–25.</td></tr>
+<tr><td>Finding latent bugs or security issues in a legacy area</td><td class="ok">Yes, as a side effect, or with harden directly.</td></tr>
+<tr><td>Broad "make the whole repo modern" cleanup</td><td class="no">No. It deliberately works one pilot at a time.</td></tr>
+<tr><td>Codebases you can't build or run locally</td><td>Partly. You get analysis and plans, but at best PARTLY PROVEN.</td></tr>
+</table>
+<p><b>Overall: 8 out of 10.</b> It's rigorous, honest, and accurate. It's expensive, needs a person at the gates, and has a few rough edges in scoping and testing.</p>
+
+<h2>Appendix: artifacts</h2>
+<p class="muted">In the original working directory, <code>ws-freecad-cam/</code> and <code>ws-dolibarr/</code> held each system's analysis, modernized code, and REPORT.html; <code>logs/</code> had the full session transcripts and timings; <code>mycheck/fc_check.py</code> is my independent equivalence check. The ported post was at <code>ws-freecad-cam/modernized/freecad-cam/KineticNCBeamicon2_legacy_post/</code>, and the Dolibarr working copy, with its git history, at <code>ws-dolibarr/modernized/dolibarr-uplifted/</code>. Only part of that is published here: see the README for what is and is not in this repository. Nothing was pushed or filed upstream at the time of writing.</p>
+</body></html>

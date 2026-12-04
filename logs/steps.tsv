@@ -1,0 +1,24 @@
+workspace	step	exit_code	seconds	cost_usd	turns	is_error
+ws-dolibarr	00-front	0	144	0.86	24	False
+ws-dolibarr	01-answers	0	54	1.09	4	False
+ws-dolibarr	02-assess	0	824	6.92	19	False
+ws-dolibarr	03-map	0	906	6.99	100	False
+ws-dolibarr	04-rules	0	377	3.61	10	False
+ws-dolibarr	05-review	0	33	0.27	5	False
+ws-dolibarr	06-brief	0	1787	8.16	13	False
+ws-dolibarr	07-uplift	0	3068	14.72	95	False
+ws-dolibarr	08-uplift-p2	0	513	3.11	49	False
+ws-dolibarr	09-verify	0	419	1.96	38	False
+ws-freecad-cam	00-front	0	225	1.06	28	False
+ws-freecad-cam	01-answers	0	61	1.29	4	False
+ws-freecad-cam	02-assess	0	607	5.25	14	False
+ws-freecad-cam	03-map	0	676	4.97	72	False
+ws-freecad-cam	04-rules	0	639	11.62	9	False
+ws-freecad-cam	05-review	0	68	0.57	8	False
+ws-freecad-cam	06-brief	0	253	1.53	15	False
+ws-freecad-cam	07-transform	0	1870	9.44	67	False
+ws-freecad-cam	08-verify	0	208	1.45	24	False
+ws-freecad-cam	09-harden	0	2665	10.90	66	False
+ws-dolibarr	TOTAL		8125	47.69	357	
+ws-freecad-cam	TOTAL		7272	48.07	307	
+both	TOTAL		15397	95.76	664	

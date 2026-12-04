@@ -1,0 +1,54 @@
+%% Domain-level call and dispatch graph (package edges aggregated; top 38 domain pairs by edge count).
+%% Highlighted: domains that hold entry points (menu config, public pages, REST/SOAP, CLI scripts).
+graph TD
+  core["Core Framework<br/>7 entry points"]
+  admin["Admin, Identity and Platform<br/>7 entry points"]
+  crm["CRM and Third Parties<br/>12 entry points"]
+  sales["Sales, Purchasing and Logistics<br/>10 entry points"]
+  finance["Finance and Accounting<br/>29 entry points"]
+  products["Products, Stock and Manufacturing<br/>9 entry points"]
+  projhr["Projects and HR<br/>12 entry points"]
+  collab["Collaboration and Content<br/>9 entry points"]
+  integ["Integration and APIs<br/>27 entry points"]
+  portal["Public Portals<br/>28 entry points"]
+  vendor["Vendored (external)"]
+  finance -->|268| core
+  sales -->|171| core
+  portal -->|165| core
+  admin -->|159| core
+  core -->|146| crm
+  crm -->|143| core
+  core -->|134| sales
+  projhr -->|134| core
+  core -->|131| finance
+  integ -->|126| core
+  products -->|116| core
+  collab -->|101| core
+  core -->|88| products
+  core -->|83| admin
+  core -->|79| projhr
+  sales -->|71| crm
+  core -->|57| collab
+  core -->|46| vendor
+  finance -->|45| crm
+  crm -->|43| sales
+  integ -->|39| crm
+  finance -->|34| sales
+  sales -->|34| products
+  portal -->|32| crm
+  finance -->|31| admin
+  integ -->|31| finance
+  sales -->|31| finance
+  crm -->|30| finance
+  integ -->|30| sales
+  admin -->|29| crm
+  integ -->|29| admin
+  products -->|28| sales
+  projhr -->|27| crm
+  products -->|26| crm
+  admin -->|22| finance
+  collab -->|22| crm
+  core -->|22| integ
+  finance -->|20| projhr
+  classDef entry fill:#2d5a3d,stroke:#7fd18b,color:#fff;
+  class core,admin,crm,sales,finance,products,projhr,collab,integ,portal entry;

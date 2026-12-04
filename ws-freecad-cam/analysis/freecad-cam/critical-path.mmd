@@ -1,0 +1,11 @@
+flowchart TD
+  %% Export G-code for the machine (CNC machine operator); no telemetry gathered by assess, so no p50/p99
+  S0["Start Post Process on the job<br/><small>Path.Post.Command, Path.Post.Gui.DlgPostProcess</small>"]
+  S1["Find the chosen post by name<br/><small>Path.Post.Processor, Path.Preferences, Machine.models.machine</small>"]
+  S0 --> S1
+  S2["Order operations and tool changes<br/><small>Path.Post.PostList, Path.Base.MachineState</small>"]
+  S1 --> S2
+  S3["Post script writes machine dialect<br/><small>Path.Post.scripts.grbl_post, Path.Post.scripts.linuxcnc_legacy_post, Path.Post.UtilsExport, Path.Post.UtilsArguments</small>"]
+  S2 --> S3
+  S4["G-code file saved to disk<br/><small>Path.Post.Utils, ds:G-code files</small>"]
+  S3 --> S4

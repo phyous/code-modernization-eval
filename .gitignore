@@ -1,0 +1,41 @@
+# Third-party checkouts (clone them yourself, see README)
+/src-dolibarr/
+/src-freecad/
+/claude-plugins-official/
+
+# Workspace contents produced by a run
+/ws-*/legacy
+/ws-*/modernized/
+/ws-*/scratch/
+/ws-*/analysis/*/*/
+/ws-*/analysis/*/*.html
+/ws-*/analysis/*/*.json
+/ws-*/analysis/*/*.py
+/ws-*/analysis/*/*.js
+/ws-*/analysis/*/*.patch
+/ws-*/analysis/*/SECURITY_FINDINGS.md
+
+# Raw session logs and build logs
+/logs/*.jsonl
+/logs/*.err
+/logs/*.out
+/logs/*.log
+
+# Bundles and attachments
+/attach/
+*.zip
+
+# Secrets and local-only files
+.env
+.env.*
+SECRETS.local.md
+*.local.md
+*.local.patch
+.claude/settings.local.json
+
+# Noise
+__pycache__/
+*.pyc
+.DS_Store
+.pixi/
+node_modules/

@@ -1,0 +1,20 @@
+%% Critical path: Quote to cash (Sales representative). No telemetry was gathered by assess, so no p50/p99.
+flowchart TD
+  S0["Look up the customer<br/><small>societe, llx_societe</small>"]
+  S1["Draft and send a quote<br/><small>comm/propal, core/modules/propale, llx_propal</small>"]
+  S0 --> S1
+  S2["Convert the signed quote into a sales order<br/><small>commande, llx_commande, core/triggers</small>"]
+  S1 --> S2
+  S3["Ship the goods and move stock<br/><small>expedition, product/stock, llx_expedition, llx_stock_mouvement</small>"]
+  S2 --> S3
+  S4["Issue the customer invoice<br/><small>compta/facture, core/modules/facture, llx_facture</small>"]
+  S3 --> S4
+  S5["Record the customer payment<br/><small>compta/paiement, llx_paiement, compta/bank, llx_bank</small>"]
+  S4 --> S5
+  S6["Post the sale to the accounting journals<br/><small>accountancy/journal, accountancy, llx_accounting_bookkeeping</small>"]
+  S5 --> S6
+  T(["call_trigger: core/triggers fan-out (agenda, notifications, webhook, blockedlog)"])
+  S1 -.-> T
+  S2 -.-> T
+  S4 -.-> T
+  S5 -.-> T

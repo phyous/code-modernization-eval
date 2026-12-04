@@ -1,0 +1,54 @@
+graph TD
+  %% domain-level call graph; bootstrap registration imports and CAMTests omitted; top 38 edges by weight
+  dom_base["Base & Generators"]
+  dom_cgui["C++ Gui"]
+  dom_core["Bootstrap & Python core"]
+  dom_dressup["Dressups"]
+  dom_machine["Machine"]
+  dom_main["Main (Job, Stock, Sanity)"]
+  dom_native["C++ App core + libarea"]
+  dom_op["Operations"]
+  dom_post["Post framework"]
+  dom_postscripts["Post scripts"]
+  dom_sim["PathSimulator (C++)"]
+  dom_tool["Tool"]
+  dom_op -->|92| dom_core
+  dom_op -->|76| dom_base
+  dom_postscripts -->|58| dom_core
+  dom_base -->|54| dom_core
+  dom_tool -->|53| dom_core
+  dom_postscripts -->|47| dom_post
+  dom_cgui -.->|40 by name| dom_postscripts
+  dom_dressup -->|37| dom_core
+  dom_post -.->|37 by name| dom_postscripts
+  dom_core -.->|37 by name| dom_postscripts
+  dom_main -->|33| dom_core
+  dom_dressup -->|22| dom_base
+  dom_post -->|15| dom_core
+  dom_main -->|14| dom_base
+  dom_postscripts -->|14| dom_base
+  dom_post -->|11| dom_base
+  dom_tool -->|10| dom_base
+  dom_cgui -->|8| dom_native
+  dom_op -->|7| dom_cgui
+  dom_main -->|6| dom_post
+  dom_main -->|5| dom_machine
+  dom_main -->|5| dom_tool
+  dom_op -->|5| dom_main
+  dom_op -->|4| dom_native
+  dom_op -->|4| dom_dressup
+  dom_post -->|4| dom_machine
+  dom_post -->|4| dom_main
+  dom_native -->|3| dom_core
+  dom_machine -->|3| dom_core
+  dom_base -->|3| dom_native
+  dom_dressup -->|3| dom_main
+  dom_main -->|3| dom_dressup
+  dom_tool -->|3| dom_machine
+  dom_core -->|3| dom_base
+  dom_sim -->|3| dom_native
+  dom_cgui -->|2| dom_core
+  dom_machine -->|2| dom_post
+  dom_core -->|2| dom_native
+  classDef entry fill:#ffe9a8,stroke:#b8860b,stroke-width:2px
+  class dom_base,dom_cgui,dom_core,dom_dressup,dom_main,dom_native,dom_op,dom_post,dom_tool entry

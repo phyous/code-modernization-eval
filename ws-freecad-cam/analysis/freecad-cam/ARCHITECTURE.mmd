@@ -1,0 +1,69 @@
+graph TD
+  subgraph Native
+    CPP[C++ App core PathApp]
+    LIBAREA[libarea area module]
+    SIM[PathSimulator and CAMSimulator]
+    CGUI[C++ Gui PathGui]
+  end
+  subgraph PythonCore
+    BOOT[Bootstrap Init InitGui GuiInit]
+    PCORE[Path core Log Geom Preferences]
+    PSCR[PathScripts PathUtils]
+  end
+  subgraph Modeling
+    BASE[Base and Generators]
+    MAIN[Main Job Stock Workplane]
+    OP[Operations]
+    DRESS[Dressups]
+    TOOL[Tool ToolBit Assets Library]
+    MACH[Machine models and editor]
+  end
+  subgraph PostSubsystem
+    PCMD[Post Command and DlgPostProcess]
+    PFW[Processor Factory PostList]
+    PUT[Utils UtilsArguments UtilsExport UtilsParse]
+    PNEW[Refactored posts class based]
+    PLEG[Legacy posts module export]
+  end
+  TESTS[CAMTests]
+
+  CPP --> LIBAREA
+  SIM --> CPP
+  CGUI --> CPP
+  PCORE --> CPP
+  BOOT --> PCORE
+  BOOT --> CGUI
+  BOOT --> OP
+  BOOT --> DRESS
+  BOOT --> MAIN
+  BOOT --> TOOL
+  BASE --> PCORE
+  BASE --> LIBAREA
+  OP --> BASE
+  OP --> CPP
+  OP --> LIBAREA
+  OP --> TOOL
+  OP --> PSCR
+  DRESS --> OP
+  DRESS --> BASE
+  MAIN --> BASE
+  MAIN --> TOOL
+  MAIN --> MACH
+  MAIN --> SIM
+  MAIN --> PFW
+  TOOL --> PCORE
+  MACH --> PFW
+  PCMD --> PFW
+  PCMD --> MACH
+  PFW --> PCORE
+  PFW --> MACH
+  PFW --> BASE
+  PFW --> DRESS
+  PFW --> PUT
+  PFW --> PNEW
+  PFW --> PLEG
+  PNEW --> PFW
+  PLEG --> PUT
+  PLEG --> PSCR
+  PUT --> MAIN
+  TESTS --> PFW

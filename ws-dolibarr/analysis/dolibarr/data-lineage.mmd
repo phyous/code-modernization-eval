@@ -1,0 +1,65 @@
+%% Data lineage: which domains read (dotted) or write (solid, labelled W) the 12 central tables.
+%% Writers per table (packages): llx_societe=6, llx_facture=8, llx_product=7, llx_bank=3, llx_paiement=2, llx_commande=1, llx_propal=3, llx_stock_mouvement=1, llx_accounting_bookkeeping=3, llx_ecm_files=32, llx_user=6, llx_projet=2
+graph LR
+  admin["Admin, Identity and Platform"]
+  collab["Collaboration and Content"]
+  core["Core Framework"]
+  crm["CRM and Third Parties"]
+  finance["Finance and Accounting"]
+  integ["Integration and APIs"]
+  portal["Public Portals"]
+  products["Products, Stock and Manufacturing"]
+  projhr["Projects and HR"]
+  sales["Sales, Purchasing and Logistics"]
+  llx_societe[("llx_societe<br/>6 writer pkgs")]
+  llx_facture[("llx_facture<br/>8 writer pkgs")]
+  llx_product[("llx_product<br/>7 writer pkgs")]
+  llx_bank[("llx_bank<br/>3 writer pkgs")]
+  llx_paiement[("llx_paiement<br/>2 writer pkgs")]
+  llx_commande[("llx_commande<br/>1 writer pkgs")]
+  llx_propal[("llx_propal<br/>3 writer pkgs")]
+  llx_stock_mouvement[("llx_stock_mouvement<br/>1 writer pkgs")]
+  llx_accounting_bookkeeping[("llx_accounting_bookkeeping<br/>3 writer pkgs")]
+  llx_ecm_files[("llx_ecm_files<br/>32 writer pkgs")]
+  llx_user[("llx_user<br/>6 writer pkgs")]
+  llx_projet[("llx_projet<br/>2 writer pkgs")]
+  admin -->|W| llx_accounting_bookkeeping
+  admin -->|W| llx_ecm_files
+  admin -->|W| llx_facture
+  admin -->|W| llx_paiement
+  admin -->|W| llx_product
+  admin -->|W| llx_projet
+  admin -->|W| llx_societe
+  admin -->|W| llx_user
+  collab -->|W| llx_ecm_files
+  core -->|W| llx_commande
+  core -->|W| llx_ecm_files
+  core -->|W| llx_facture
+  core -->|W| llx_product
+  core -->|W| llx_propal
+  crm -->|W| llx_ecm_files
+  crm -->|W| llx_facture
+  crm -->|W| llx_propal
+  crm -->|W| llx_societe
+  crm -->|W| llx_user
+  finance -->|W| llx_accounting_bookkeeping
+  finance -->|W| llx_bank
+  finance -->|W| llx_ecm_files
+  finance -->|W| llx_facture
+  finance -->|W| llx_paiement
+  finance -->|W| llx_product
+  integ -->|W| llx_ecm_files
+  integ -->|W| llx_societe
+  integ -->|W| llx_user
+  portal -->|W| llx_propal
+  portal -->|W| llx_societe
+  products -->|W| llx_ecm_files
+  products -->|W| llx_product
+  products -->|W| llx_societe
+  products -->|W| llx_stock_mouvement
+  projhr -->|W| llx_ecm_files
+  projhr -->|W| llx_projet
+  sales -->|W| llx_ecm_files
+  sales -->|W| llx_facture
+  admin -.-> llx_bank
+  admin -.-> llx_commande

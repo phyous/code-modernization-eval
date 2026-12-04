@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": ["Read(**)", "Edit(analysis/**)", "Edit(modernized/**)"],
+    "deny": ["Edit(/legacy/**)", "Edit(~/workspace/modernization-eval/src-freecad/src/Mod/CAM/**)"],
+    "additionalDirectories": ["../src-freecad/src/Mod/CAM"]
+  }
+}
